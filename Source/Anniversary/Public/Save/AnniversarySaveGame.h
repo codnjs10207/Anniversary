@@ -1,0 +1,73 @@
+﻿#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/SaveGame.h"
+#include "AnniversarySaveGame.generated.h"
+
+/** 한 회차의 상태. 회차 되돌아가기를 하면 이 안의 값이 모두 그 시점으로 돌아간다. */
+USTRUCT(BlueprintType)
+struct FLoopRecord
+{
+	GENERATED_BODY()
+
+	/** 0은 되감기 전 원래의 하루 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	int32 LoopNumber = 0;
+
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	int32 Act = 1;
+
+	/** DT_Blanks 행 이름 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FName> SolvedBlankIds;
+
+	/** DT_Contradictions 행 이름 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FName> SolvedContradictionIds;
+
+	/** 연인이 잃은 기억 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FName> LostMemoryIds;
+
+	/** 사라지거나 낯설어진 집의 물건 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FName> ChangedHomeItemIds;
+
+	/** 2막에서 추억을 틀리게 들려줘 케이크 영수증이 초코로 바뀌었는지 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	bool bReceiptChanged = false;
+};
+
+UCLASS()
+class ANNIVERSARY_API UAnniversarySaveGame : public USaveGame
+{
+	GENERATED_BODY()
+
+public:
+	/** DT_Endings의 진엔딩 행 이름 */
+	static const FName TrueEndingId;
+
+	/** 지금 진행 중인 회차 */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	FLoopRecord CurrentLoop;
+
+	/** 회차마다 시작 시점의 상태. 회차 되돌아가기에 쓴다. */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FLoopRecord> LoopStarts;
+
+	/** 수첩에 모은 단서(DT_Clues 행 이름). 회차를 되돌려도 남으므로 FLoopRecord 밖에 둔다. */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FName> CollectedClueIds;
+
+	/** 본 엔딩(DT_Endings 행 이름) */
+	UPROPERTY(BlueprintReadWrite, Category = "Anniversary")
+	TArray<FName> SeenEndingIds;
+
+	/** 회차 선택은 엔딩을 하나라도 본 뒤에 열린다. */
+	UFUNCTION(BlueprintPure, Category = "Anniversary")
+	bool CanSelectLoop() const;
+
+	/** 연인의 시점은 진엔딩을 본 뒤에 열린다. */
+	UFUNCTION(BlueprintPure, Category = "Anniversary")
+	bool CanViewLoverPerspective() const;
+};

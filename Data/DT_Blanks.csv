@@ -1,0 +1,10 @@
+﻿---,Act,Sentence,AnswerWordIds,ClueIds,bRequiredForLastNight
+B1,1,이 문은 {0} {1} 했다,"(""W_WhenFire"",""W_AutoOpen"")","(""C01"",""C02"")",False
+B2,1,그날 밤 문은 한 번 {0} {1},"(""W_Opened"",""W_LockedAgain"")","(""C03"",""C04"")",False
+B3,1,"내 죽음에는 모두 {0}이 있었고, 이것은 {1}의 짓이다","(""W_Door"",""W_Person"")","(""C05"",""C06"",""C07"")",False
+B4,2,우리는 {0}의 {1} 케이크를 먹었다,"(""W_HaruBakery"",""W_Strawberry"")","(""C08"",""C09"")",False
+B5,2,"이 결함은 {0}가 알렸고, {1}가 답하지 않았다","(""W_Colleague"",""W_Me"")","(""C10"")",False
+B6,2,연인은 {0}을 내고 {1}를 되감고 있다,"(""W_MemoryOfMe"",""W_OneDay"")","(""C11"",""C12"")",False
+B7,3,동료는 {0}에 {1}에 있었다,"(""W_2135"",""W_FrontOfFireSite"")","(""C13"",""C14"")",True
+B8,3,연인은 {0} 게 아니라 {1} 거였다,"(""W_Angry"",""W_WaitedForMe"")","(""C15"",""C16"")",False
+B9,3,후배는 {0}를 도울 {1}를 모으려고 남아 있었다,"(""W_Colleague"",""W_Materials"")","(""C17"",""C18"",""C19"")",True
