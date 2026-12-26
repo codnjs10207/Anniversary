@@ -9,7 +9,10 @@
 | 위치 | 내용 |
 | --- | --- |
 | `Source/Anniversary/Public/Data/AnniversaryRows.h` | DataTable 행 구조체와 열거형 |
+| `Source/Anniversary/Public/Progress/AnniversaryProgressSubsystem.h` | 진행 규칙. 화면은 이 클래스의 함수만 부른다 |
 | `Data/*.csv` | DataTable에 가져올 내용. 파일 이름이 표 이름이다 |
 | `Source/Anniversary/Public/Save/AnniversarySaveGame.h` | 세이브 클래스 |
 
-DataTable 에셋은 에디터에서 **Miscellaneous > Data Table**로 만들고 행 구조체를 고른다.
+DataTable 에셋은 에디터에서 **Miscellaneous > Data Table**로 만들고 행 구조체를 고른다. 만든 표는 **프로젝트 설정 > Game > Anniversary**에 지정한다.
+
+진행 규칙의 자동 테스트는 **Tools > Session Frontend > Automation**의 `Anniversary.Progress`에 있다. `Data` 폴더의 CSV를 직접 읽으므로 DataTable 에셋이 없어도 돌아간다.
