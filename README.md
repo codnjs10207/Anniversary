@@ -9,6 +9,7 @@
 | 위치 | 내용 |
 | --- | --- |
 | `Source/Anniversary/Public/Data/AnniversaryRows.h` | DataTable 행 구조체와 열거형 |
+| `Data/*.csv` | DataTable에 가져올 내용. 파일 이름이 표 이름이다 |
 | `Source/Anniversary/Public/Save/AnniversarySaveGame.h` | 세이브 클래스 |
 
 DataTable 에셋은 에디터에서 **Miscellaneous > Data Table**로 만들고 행 구조체를 고른다.

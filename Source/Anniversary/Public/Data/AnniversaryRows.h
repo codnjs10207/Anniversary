@@ -134,6 +134,9 @@ struct FContradictionRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
+	int32 Act = 1;
+
 	/** 겹칠 두 단서. DT_Clues 행 이름이고 순서는 상관없다. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
 	FName FirstClueId;
@@ -143,7 +146,19 @@ struct FContradictionRow : public FTableRowBase
 
 	/** 드러나는 어긋남 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
+	FText Conflict;
+
+	/** 풀었을 때 수첩에 남는 말 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
 	FText Result;
+
+	/** 이 빈칸은 자신을 가리키는 모순을 모두 풀어야 열린다. DT_Blanks 행 이름이고, 여는 빈칸이 없으면 None이다. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
+	FName OpensBlankId;
+
+	/** 풀면 얻는 낱말. DT_Words 행 이름 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
+	TArray<FName> WordIds;
 };
 
 /** DT_Items. 행 이름 예: I_Frame */
