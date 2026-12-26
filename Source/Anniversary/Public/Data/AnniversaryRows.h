@@ -209,7 +209,10 @@ struct FReactionRow : public FTableRowBase
 	FText Line;
 };
 
-/** DT_Endings. 엔딩 3과 4는 행동 조건이 같으므로 RequiredBlankId가 있는 행을 먼저 확인한다. */
+/**
+ * DT_Endings. 행 이름 예: End_True
+ * 켜진 조건은 꼭 필요하고, 꺼진 조건은 상관없다. 여러 행이 맞으면 조건이 가장 많은 행이 엔딩이 된다.
+ */
 USTRUCT(BlueprintType)
 struct FEndingRow : public FTableRowBase
 {

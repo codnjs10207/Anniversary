@@ -33,6 +33,9 @@ struct FAnniversaryTables
 
 	UPROPERTY()
 	TObjectPtr<UDataTable> Contradictions;
+
+	UPROPERTY()
+	TObjectPtr<UDataTable> Endings;
 };
 
 /**
@@ -121,13 +124,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Anniversary|Loop")
 	bool DieAndRewind();
 
-	/** 마지막 밤에 본 엔딩(DT_Endings 행 이름)을 기록한다. */
-	UFUNCTION(BlueprintCallable, Category = "Anniversary|Loop")
-	bool RecordEnding(FName EndingId);
-
 	/** 엔딩을 한 번 본 뒤, 고른 회차의 아침으로 돌아간다. 수첩의 단서는 남는다. */
 	UFUNCTION(BlueprintCallable, Category = "Anniversary|Loop")
 	bool ReturnToLoop(int32 LoopNumber);
+
+	// 마지막 밤. 21:00부터 집에서만 할 수 있다.
+
+	UFUNCTION(BlueprintCallable, Category = "Anniversary|Ending")
+	bool SendEvidence();
+
+	/** 문을 열고 나간다. 엔딩(DT_Endings 행 이름)을 기록하고 돌려주며, 마지막 밤이 아니면 None이다. */
+	UFUNCTION(BlueprintCallable, Category = "Anniversary|Ending")
+	FName LeaveHome();
+
+	/** 걸쇠를 건다. 돌려주는 값은 LeaveHome과 같다. */
+	UFUNCTION(BlueprintCallable, Category = "Anniversary|Ending")
+	FName LockLatch();
 
 private:
 	UPROPERTY()
@@ -141,6 +153,8 @@ private:
 	/** 지금보다 뒤인 가장 이른 시각. 없으면 INDEX_NONE */
 	int32 GetNextMinutes() const;
 	bool AreLastNightBlanksSolved() const;
+	bool IsLastNightAtHome() const;
+	FName FinishLastNight(bool bOpenedDoor, bool bLockedLatch);
 	/** 지금 회차 값으로 아침을 시작하고 되돌아갈 지점을 남긴다. */
 	void BeginMorning();
 	void Save() const;

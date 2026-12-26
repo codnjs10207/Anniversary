@@ -39,6 +39,10 @@ struct FLoopRecord
 	/** 오늘 밤이 마지막 밤인지 */
 	UPROPERTY(BlueprintReadOnly, Category = "Anniversary")
 	bool bLastNight = false;
+
+	/** 마지막 밤에 증거를 보냈는지 */
+	UPROPERTY(BlueprintReadOnly, Category = "Anniversary")
+	bool bEvidenceSent = false;
 };
 
 UCLASS()

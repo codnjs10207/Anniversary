@@ -1,0 +1,5 @@
+﻿---,bOpenedDoor,bSentEvidence,bLockedLatch,RequiredBlankId,SceneName
+End_Confirm,True,False,False,None,Ending_Confirm
+End_Buried,False,False,True,None,Ending_Buried
+End_Strangers,False,True,True,None,Ending_Strangers
+End_True,False,True,True,B8,Ending_True

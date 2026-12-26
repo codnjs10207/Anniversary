@@ -46,8 +46,9 @@ void UAnniversaryProgressSubsystem::Initialize(FSubsystemCollectionBase& Collect
 	Tables.Clues = Settings->ClueTable.LoadSynchronous();
 	Tables.Blanks = Settings->BlankTable.LoadSynchronous();
 	Tables.Contradictions = Settings->ContradictionTable.LoadSynchronous();
+	Tables.Endings = Settings->EndingTable.LoadSynchronous();
 
-	if (!Tables.Schedule || !Tables.Clues || !Tables.Blanks || !Tables.Contradictions)
+	if (!Tables.Schedule || !Tables.Clues || !Tables.Blanks || !Tables.Contradictions || !Tables.Endings)
 	{
 		UE_LOG(LogAnniversary, Warning, TEXT("DataTable이 지정되지 않았습니다. 프로젝트 설정 > Game > Anniversary를 확인하세요."));
 	}
@@ -320,17 +321,6 @@ bool UAnniversaryProgressSubsystem::DieAndRewind()
 	return true;
 }
 
-bool UAnniversaryProgressSubsystem::RecordEnding(FName EndingId)
-{
-	if (!Progress->CurrentLoop.bLastNight || EndingId.IsNone())
-	{
-		return false;
-	}
-	Progress->SeenEndingIds.AddUnique(EndingId);
-	Save();
-	return true;
-}
-
 bool UAnniversaryProgressSubsystem::ReturnToLoop(int32 LoopNumber)
 {
 	const FLoopRecord* Start = Progress->LoopStarts.FindByPredicate(
@@ -342,6 +332,27 @@ bool UAnniversaryProgressSubsystem::ReturnToLoop(int32 LoopNumber)
 	Progress->CurrentLoop = *Start;
 	Save();
 	return true;
+}
+
+bool UAnniversaryProgressSubsystem::SendEvidence()
+{
+	if (!IsLastNightAtHome())
+	{
+		return false;
+	}
+	Progress->CurrentLoop.bEvidenceSent = true;
+	Save();
+	return true;
+}
+
+FName UAnniversaryProgressSubsystem::LeaveHome()
+{
+	return FinishLastNight(true, false);
+}
+
+FName UAnniversaryProgressSubsystem::LockLatch()
+{
+	return FinishLastNight(false, true);
 }
 
 const FScheduleRow* UAnniversaryProgressSubsystem::GetCurrentSchedule() const
@@ -377,6 +388,45 @@ bool UAnniversaryProgressSubsystem::AreLastNightBlanksSolved() const
 		}
 	});
 	return bAnyRequired && bAllSolved;
+}
+
+bool UAnniversaryProgressSubsystem::IsLastNightAtHome() const
+{
+	const FScheduleRow* Current = GetCurrentSchedule();
+	return Progress->CurrentLoop.bLastNight && Current && Current->Minutes >= NightMinutes && Current->Place == EPlace::Home;
+}
+
+FName UAnniversaryProgressSubsystem::FinishLastNight(bool bOpenedDoor, bool bLockedLatch)
+{
+	if (!IsLastNightAtHome())
+	{
+		return NAME_None;
+	}
+
+	const FLoopRecord& Loop = Progress->CurrentLoop;
+	FName Ending;
+	int32 MostConditions = 0;
+	ForEachRow<FEndingRow>(Tables.Endings, [&](const FName& Id, const FEndingRow& Row)
+	{
+		const bool bNeedsBlank = !Row.RequiredBlankId.IsNone();
+		const bool bMatches = (!Row.bOpenedDoor || bOpenedDoor)
+			&& (!Row.bSentEvidence || Loop.bEvidenceSent)
+			&& (!Row.bLockedLatch || bLockedLatch)
+			&& (!bNeedsBlank || Loop.SolvedBlankIds.Contains(Row.RequiredBlankId));
+		const int32 Conditions = int32(Row.bOpenedDoor) + int32(Row.bSentEvidence) + int32(Row.bLockedLatch) + int32(bNeedsBlank);
+		if (bMatches && Conditions > MostConditions)
+		{
+			Ending = Id;
+			MostConditions = Conditions;
+		}
+	});
+
+	if (!Ending.IsNone())
+	{
+		Progress->SeenEndingIds.AddUnique(Ending);
+		Save();
+	}
+	return Ending;
 }
 
 void UAnniversaryProgressSubsystem::BeginMorning()
