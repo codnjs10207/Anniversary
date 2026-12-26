@@ -42,6 +42,7 @@ bool FAnniversaryProgressTest::RunTest(const FString& Parameters)
 	Tables.Clues = LoadCsv(*this, TEXT("DT_Clues"), FClueRow::StaticStruct(), 23);
 	Tables.Blanks = LoadCsv(*this, TEXT("DT_Blanks"), FBlankRow::StaticStruct(), 9);
 	Tables.Contradictions = LoadCsv(*this, TEXT("DT_Contradictions"), FContradictionRow::StaticStruct(), 8);
+	Tables.Endings = LoadCsv(*this, TEXT("DT_Endings"), FEndingRow::StaticStruct(), 4);
 	LoadCsv(*this, TEXT("DT_Words"), FWordRow::StaticStruct(), 18);
 
 	const FString TestSlot = TEXT("AnniversaryAutomationTest");
@@ -65,6 +66,10 @@ bool FAnniversaryProgressTest::RunTest(const FString& Parameters)
 	const auto Submit = [&](const TCHAR* Id, const TArray<FName>& Words, EBlankResult Expected)
 	{
 		TestTrue(FString::Printf(TEXT("%s 판정"), Id), Game->SubmitBlank(Id, Words) == Expected);
+	};
+	const auto CheckEnding = [&](FName Actual, const TCHAR* Expected)
+	{
+		TestEqual(FString::Printf(TEXT("엔딩 %s"), Expected), Actual, FName(Expected));
 	};
 	const auto Die = [&](int32 ExpectedLoop, int32 ExpectedAct)
 	{
@@ -176,19 +181,44 @@ bool FAnniversaryProgressTest::RunTest(const FString& Parameters)
 	Compare(TEXT("C10"), TEXT("C19"), TEXT("M7"));
 	Submit(TEXT("B9"), { TEXT("W_Colleague"), TEXT("W_Materials") }, EBlankResult::Solved);
 	TestFalse(TEXT("오늘은 마지막 밤이 아님"), Loop().bLastNight);
-	TestFalse(TEXT("마지막 밤 전에는 엔딩 없음"), Game->RecordEnding(TEXT("End_True")));
+	CheckEnding(Game->LockLatch(), TEXT("None"));
 	Go(TEXT("S2200_FireSite"));
 	Die(7, 3);
 
 	// 마지막 밤
 	TestTrue(TEXT("마지막 밤"), Loop().bLastNight);
+	TestFalse(TEXT("낮에는 증거를 보내지 않음"), Game->SendEvidence());
+	CheckEnding(Game->LockLatch(), TEXT("None"));
 	CannotGo(TEXT("S2100_FireSite"));
 	Go(TEXT("S2100_Home"));
 	Go(TEXT("S2200_Home"));
 	TestFalse(TEXT("마지막 밤은 되감기지 않음"), Game->DieAndRewind());
 	TestFalse(TEXT("엔딩 전에는 회차 선택 불가"), Game->ReturnToLoop(1));
-	TestTrue(TEXT("엔딩 기록"), Game->RecordEnding(TEXT("End_True")));
+
+	// 네 엔딩
+	CheckEnding(Game->LockLatch(), TEXT("End_Buried"));
+	TestFalse(TEXT("연인의 시점은 진엔딩 뒤에"), Game->GetProgress()->CanViewLoverPerspective());
+
+	TestTrue(TEXT("7회차 아침으로"), Game->ReturnToLoop(7));
+	Go(TEXT("S2100_Home"));
+	CheckEnding(Game->LeaveHome(), TEXT("End_Confirm"));
+	TestTrue(TEXT("증거 보내기"), Game->SendEvidence());
+	CheckEnding(Game->LeaveHome(), TEXT("End_Confirm"));
+	CheckEnding(Game->LockLatch(), TEXT("End_True"));
 	TestTrue(TEXT("연인의 시점"), Game->GetProgress()->CanViewLoverPerspective());
+
+	// B8 없이 낮에 B7과 B9를 풀면 그날 밤이 마지막 밤이다.
+	TestTrue(TEXT("6회차 아침으로"), Game->ReturnToLoop(6));
+	TestFalse(TEXT("보낸 증거도 되돌아감"), Loop().bEvidenceSent);
+	Compare(TEXT("C13"), TEXT("C14"), TEXT("M6"));
+	Compare(TEXT("C10"), TEXT("C19"), TEXT("M7"));
+	Submit(TEXT("B7"), { TEXT("W_2135"), TEXT("W_FrontOfFireSite") }, EBlankResult::Solved);
+	Submit(TEXT("B9"), { TEXT("W_Colleague"), TEXT("W_Materials") }, EBlankResult::Solved);
+	TestTrue(TEXT("푼 날 밤이 마지막 밤"), Loop().bLastNight);
+	Go(TEXT("S2100_Home"));
+	TestTrue(TEXT("증거 보내기"), Game->SendEvidence());
+	CheckEnding(Game->LockLatch(), TEXT("End_Strangers"));
+	TestEqual(TEXT("본 엔딩 수"), Game->GetProgress()->SeenEndingIds.Num(), 4);
 
 	// 회차 되돌아가기와 저장
 	TestTrue(TEXT("1회차로"), Game->ReturnToLoop(1));

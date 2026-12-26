@@ -26,4 +26,7 @@ public:
 
 	UPROPERTY(Config, EditAnywhere, Category = "DataTable", meta = (RequiredAssetDataTags = "RowStructure=/Script/Anniversary.ContradictionRow"))
 	TSoftObjectPtr<UDataTable> ContradictionTable;
+
+	UPROPERTY(Config, EditAnywhere, Category = "DataTable", meta = (RequiredAssetDataTags = "RowStructure=/Script/Anniversary.EndingRow"))
+	TSoftObjectPtr<UDataTable> EndingTable;
 };
