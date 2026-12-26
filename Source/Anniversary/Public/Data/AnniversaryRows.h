@@ -123,6 +123,10 @@ struct FBlankRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
 	TArray<FName> ClueIds;
 
+	/** 풀면 다음 날 아침에 막이 하나 넘어간다. B3과 B6만 켠다. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
+	bool bAdvancesAct = false;
+
 	/** 켜진 빈칸을 모두 풀면 그날 밤이 마지막 밤이 된다. B7과 B9만 켠다. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Anniversary")
 	bool bRequiredForLastNight = false;
